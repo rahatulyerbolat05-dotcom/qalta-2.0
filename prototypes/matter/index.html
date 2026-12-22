@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Қалта 5</title>
+<meta name="claude:search" content="Интерактивный прототип приложения для личных денег в тёмных морских тонах. На экране светящаяся фигура с вырезом: она показывает, сколько можно потратить сегодня, а вырез растёт с каждой тратой. Трату записывают одним движением, потянув категорию вверх; есть карманы, привычки и подсказки по времени суток. Похоже на трекер расходов, бюджет по конвертам, кошелёк.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#03121A">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="stage">
+  <div id="phone">
+    <div id="app">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <header id="hd"><h1 id="hdL"></h1><p id="hdR"></p></header>
+
+      <section id="today" class="scr" aria-label="Сегодня">
+        <button id="hero" class="hero" aria-label="История">
+          <span class="cap" id="hCap"></span>
+          <span class="num"><span id="hNum">0</span><i>₸</i></span>
+          <span class="body" id="hBody"></span>
+          <span class="bite" id="hBite"></span>
+        </button>
+      </section>
+      <section id="pockets" class="scr" aria-label="Карманы"></section>
+      <section id="rhythm" class="scr" aria-label="Ритм"></section>
+      <section id="pad" class="scr" aria-label="Сумма"></section>
+
+      <div id="deck"></div>
+      <div id="pull" aria-hidden="true"><b><i></i><i></i><i></i></b><span></span><canvas></canvas></div>
+      <section id="sheet" aria-label="История"><div class="grab"></div><div class="list" id="list"></div></section>
+      <glass-tab-bar id="bar" value="today" height="58" padding="16"></glass-tab-bar>
+      <p id="live" role="status" class="sr"></p>
+    </div>
+  </div>
+  <label id="clock"><output id="clockOut"></output><input id="clockIn" type="range" min="360" max="1439" step="1" aria-label="Время суток"></label>
+</main>
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="matter.js"></script>
+<script src="app.js"></script>
+<script src="glass-tabbar.js"></script>
+</body>
+</html>
