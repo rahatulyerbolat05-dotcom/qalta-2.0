@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;self&#39; https://apis.google.com; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob: https://*.googleusercontent.com; font-src &#39;self&#39;; manifest-src &#39;self&#39;; worker-src &#39;self&#39;; connect-src &#39;self&#39; https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com https://www.googleapis.com; frame-src https://qalta-by-yerbo.firebaseapp.com https://accounts.google.com; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+
+<meta charset="utf-8">
+<title>Қалта</title>
+<meta name="description" content="Личные деньги: сколько можно сегодня, карманы и привычки">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03121a" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#e7f0ef" media="(prefers-color-scheme:light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Қалта">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/geologica-latin-wght-normal-BBL8hQxZ.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/geologica-cyrillic-wght-normal-DbeVG3Ps.woff2">
+  <script type="module" crossorigin src="./assets/index--tbyuz5c.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BOjioEef.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <header id="hd"><button id="hdB" data-act="back" aria-label="Назад" hidden><svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button><h1 id="hdL"></h1><p id="hdR"></p><button id="hdG" data-act="gear" aria-label="Настройки"></button></header>
+  <section id="today" class="scr" aria-label="Сегодня">
+    <button id="hero" class="hero" data-act="hero"><span class="sr">История</span>
+      <span class="cap" id="hCap"></span>
+      <span class="num"><span id="hNum">0</span><i>₸</i></span>
+      <span class="body" id="hBody"></span>
+      <span class="bite" id="hBite"></span>
+    </button>
+  </section>
+  <section id="pockets" class="scr" aria-label="Карманы"></section>
+  <section id="rhythm" class="scr" aria-label="Ритм"></section>
+  <section id="pad" class="scr" aria-label="Сумма"></section>
+  <div id="pull" aria-hidden="true"><b><i></i><i></i><i></i></b><span></span><canvas></canvas></div>
+  <section id="sheet" aria-label="Лист"><div class="grab"></div><div class="list" id="list"></div><div class="list page" id="page" hidden></div></section>
+  <nav id="nav" aria-label="Экраны"><button data-act="tab" data-t="today"><i></i></button><button data-act="tab" data-t="pockets"><i></i></button><button data-act="tab" data-t="rhythm"><i></i></button></nav>
+  <p id="live" role="status" class="sr"></p>
+</main>
+</body>
+</html>

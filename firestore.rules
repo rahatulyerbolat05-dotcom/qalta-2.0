@@ -5,6 +5,11 @@ service cloud.firestore {
     //   users/{uid}/ops/{id}        one document per operation
     //   users/{uid}/debts/{id}      one document per debt (open and closed)
     //   users/{uid}/meta/settings   language, accent, categories (+colours, icons), budget, opening balances
+    // Qalta 5 (app/) shares ops and debts and adds:
+    //   users/{uid}/moves/{id}      one transfer between «на жизнь» and a pocket
+    //   users/{uid}/marks/{habit_date}  one habit mark
+    //   users/{uid}/prefs/{plan|tiles|habits}
+    // and stamps what it writes with _s (server time), so a phone downloads only what is new.
     // Every document carries _u (update stamp) and _d (device id); a deleted
     // record is a tombstone {_del:true,_u,_d}. Firestore itself caps a document
     // at 1 MiB, so no size() check (request.resource has no size()).
@@ -16,10 +21,11 @@ service cloud.firestore {
       }
       function stamps(d) {
         return d._u is number && d._u > 0 && d._u <= 4102444800000
-          && d._d is string && d._d.size() <= 64;
+          && d._d is string && d._d.size() <= 64
+          && (!('_s' in d) || (d._s is timestamp && d._s <= request.time));
       }
       function tombstone(d) {
-        return d.keys().hasOnly(['_del', '_u', '_d']) && d._del == true && stamps(d);
+        return d.keys().hasOnly(['_del', '_u', '_d', '_s']) && d._del == true && stamps(d);
       }
       function amount(n) {
         return n is number && n >= -999999999 && n <= 999999999;
@@ -30,7 +36,7 @@ service cloud.firestore {
 
       function validOp(d) {
         return tombstone(d) || (
-          d.keys().hasOnly(['id', 'date', 'cat', 'note', 'sum', 'pay', 'ts', '_u', '_d'])
+          d.keys().hasOnly(['id', 'date', 'cat', 'note', 'sum', 'pay', 'ts', '_u', '_d', '_s'])
           && d.id is number && d.date is string && d.date.size() <= 5
           && d.cat is string && d.cat.size() <= 60
           && d.note is string && d.note.size() <= 200
@@ -43,7 +49,7 @@ service cloud.firestore {
       // document is validated; the optional fields may be absent.
       function validDebt(d) {
         return tombstone(d) || (
-          d.keys().hasOnly(['id', 'who', 'note', 'sum', 'mine', 'paid', 'log', 'closed', 'closedAt', 'reason', 'due', 'ts', '_u', '_d'])
+          d.keys().hasOnly(['id', 'who', 'note', 'sum', 'mine', 'paid', 'log', 'closed', 'closedAt', 'reason', 'due', 'ts', '_u', '_d', '_s'])
           && d.id is number && d.who is string && d.who.size() <= 60
           && d.note is string && d.note.size() <= 200
           && amount(d.sum) && d.sum >= 0 && d.mine is bool
@@ -76,6 +82,33 @@ service cloud.firestore {
           && stamps(d);
       }
 
+      function validMove(d) {
+        return tombstone(d) || (
+          d.keys().hasOnly(['id', 'ts', 'p', 'sum', 'op', '_u', '_d', '_s'])
+          && d.id is number && moment(d.ts) && d.p in ['fam', 'save', 'joy'] && amount(d.sum)
+          && (!('op' in d) || d.op is number)
+          && stamps(d));
+      }
+      function validMark(id, d) {
+        return tombstone(d) || (
+          d.keys().hasOnly(['h', 'd', 'on', '_u', '_d', '_s'])
+          && d.h is string && d.h.matches('^[a-z0-9-]{1,40}$')
+          && d.d is string && d.d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && id == d.h + '_' + d.d && d.on is bool
+          && stamps(d));
+      }
+      function validPlan(d) {
+        return d.keys().hasOnly(['open', 'split', 'next', 'gap', '_u', '_d', '_s'])
+          && (d.open == null || (d.open is map && d.open.keys().hasOnly(['life', 'fam', 'save', 'joy', 'at']) && moment(d.open.at)))
+          && d.split is map && d.split.keys().hasOnly(['fam', 'save', 'joy'])
+          && (d.next == null || (d.next is string && d.next.size() <= 10))
+          && d.gap is number && d.gap >= 0 && d.gap <= 60
+          && stamps(d);
+      }
+      function validList(d, most) {
+        return d.keys().hasOnly(['list', '_u', '_d', '_s']) && d.list is list && d.list.size() <= most && stamps(d);
+      }
+
       match /ops/{id} {
         allow read, delete: if isOwner();
         allow create, update: if isOwner() && validOp(request.resource.data);
@@ -87,6 +120,20 @@ service cloud.firestore {
       match /meta/{docId} {
         allow read, delete: if isOwner();
         allow create, update: if isOwner() && docId == 'settings' && validSettings(request.resource.data);
+      }
+      match /moves/{id} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && validMove(request.resource.data);
+      }
+      match /marks/{id} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && validMark(id, request.resource.data);
+      }
+      match /prefs/{docId} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && ((docId == 'plan' && validPlan(request.resource.data))
+          || (docId == 'tiles' && validList(request.resource.data, 8))
+          || (docId == 'habits' && validList(request.resource.data, 4)));
       }
     }
 

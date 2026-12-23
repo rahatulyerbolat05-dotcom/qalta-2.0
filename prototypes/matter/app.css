@@ -45,7 +45,8 @@ svg.ic{width:26px;height:26px;fill:currentColor;display:block;flex:none}
 .chip b{font:500 17px/1 var(--fig);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--night)}
 .chip.undo svg.ic,.chip.undo b{color:var(--sand)}
 .key{display:grid;place-items:center;font:300 28px/1 var(--fig);font-variant-numeric:tabular-nums}
-.key.ent{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 24px 20px;color:var(--night)}
+.key{z-index:1}
+.key.ent{z-index:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 24px 20px;color:var(--night)}
 .key.ent svg.ic{width:34px;height:34px;opacity:1}
 .key svg.ic{width:28px;height:28px;opacity:.75}
 
